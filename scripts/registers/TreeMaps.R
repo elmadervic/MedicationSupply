@@ -120,5 +120,5 @@ tm_both <- bind_rows(chapter_counts(lists$EU$codes,  lists$EU$title),
   mutate(panel = factor(panel, levels = unique(panel)))
 p <- treemap_plot(tm_both)
 ggsave(file.path("Results", "treemap_chapters_EU_vs_WHO.png"), p,
-       width = 13, height = 7.5, dpi = 300, bg = "white")
+       width = 16, height = 10, dpi = 300, bg = "white")
 print(p)
