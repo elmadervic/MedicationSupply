@@ -6,7 +6,7 @@
 # local representatives are left out, and manufacturer names are compared
 # ignoring upper/lower case and spacing.
 #
-# Outputs (Results/<LIST> folder, file names end in _<LIST>, e.g. _WHO):
+# Outputs (results/<LIST> folder, file names end in _<LIST>, e.g. _WHO):
 #   plots_by_source.png -- Germany, EPAR, GMDP and CEP side by side
 #   data_ireland.png    -- the same four panels for the Ireland data set alone (2 x 2)
 #
@@ -28,11 +28,11 @@ library(purrr)
 ## "EU" = EU Union list, "WHO" = WHO EML, "overlap" = on both lists.
 ## run_all_lists.R sets LIST and runs this script once per list.
 if (!exists("LIST")) LIST <- "EU"
-DATA_DIR <- "Data"
-OUT_DIR  <- file.path("Results", LIST)          # outputs go to Results/EU, /WHO, /overlap
+source("scripts/registers/paths.R", local = TRUE)
+OUT_DIR  <- file.path(RESULTS_DIR, LIST)
 dir.create(OUT_DIR, recursive = TRUE, showWarnings = FALSE)
 
-## output file name with the list added: out_file("plot.png") -> Results/WHO/plot_WHO.png
+## output file name with the list added: out_file("plot.png") -> results/WHO/plot_WHO.png
 out_file <- function(name) file.path(OUT_DIR, sub("(\\.[A-Za-z]+)$", paste0("_", LIST, "\\1"), name))
 
 keep_list <- function(df) {
@@ -55,7 +55,7 @@ integer_breaks <- function(n = 5) {
   }
 }
 
-data <- read.csv(file.path(DATA_DIR, "manufacturer_registers_combined.csv"),
+data <- read.csv(file.path(PROC_DIR, "manufacturer_registers_combined.csv"),
                  stringsAsFactors = FALSE) %>%
   keep_list()
 
@@ -100,22 +100,25 @@ data <- bind_rows(data_matched, data_fallback)
 country_map <- c(
   "Argentinien" = "Argentina", "Australien" = "Australia", "Belgien" = "Belgium",
   "Brasilien" = "Brazil", "Bulgarien" = "Bulgaria", "Kroatien" = "Croatia",
-  "Deutschland" = "Germany", "Dänemark" = "Denmark", "Finnland" = "Finland",
+  "Deutschland" = "Germany", "Finnland" = "Finland",
   "Frankreich" = "France", "Griechenland" = "Greece", "Indien" = "India",
   "Irland" = "Ireland", "Island" = "Iceland", "Italien" = "Italy", "Kanada" = "Canada",
   "Korea, Republik" = "South Korea", "Republic of Korea" = "South Korea",
   "Korea, Republic of" = "South Korea",
-  "Südkorea" = "South Korea", "Lettland" = "Latvia", "Litauen" = "Lithuania",
+  "Lettland" = "Latvia", "Litauen" = "Lithuania",
   "Mexiko" = "Mexico", "Niederlande" = "Netherlands", "The Netherlands" = "Netherlands",
-  "Norwegen" = "Norway", "Polen" = "Poland", "Rumänien" = "Romania",
+  "Norwegen" = "Norway", "Polen" = "Poland",
   "Schweden" = "Sweden", "Schweiz" = "Switzerland", "Singapur" = "Singapore",
-  "Slowakei" = "Slovakia", "Slowenien" = "Slovenia", "Südafrika" = "South Africa",
+  "Slowakei" = "Slovakia", "Slowenien" = "Slovenia",
   "Tschechische Republik" = "Czech Republic", "Czechia" = "Czech Republic",
-  "Türkei" = "Turkey",
   "UK" = "United Kingdom", "USA" = "United States", "Ungarn" = "Hungary",
-  "Vereinigte Staaten" = "United States", "Vereinigtes Königreich" = "United Kingdom",
-  "Vereinigtes Königreich (Nordirland)" = "United Kingdom", "Zypern" = "Cyprus",
-  "Österreich" = "Austria"
+  "Vereinigte Staaten" = "United States",
+  "Zypern" = "Cyprus",
+  setNames(
+    c("Denmark", "South Korea", "Romania", "South Africa", "Turkey", "United Kingdom",
+      "United Kingdom", "Austria"),
+    c("D\u00e4nemark", "S\u00fcdkorea", "Rum\u00e4nien", "S\u00fcdafrika", "T\u00fcrkei",
+      "Vereinigtes K\u00f6nigreich", "Vereinigtes K\u00f6nigreich (Nordirland)", "\u00d6sterreich"))
 )
 
 source_map <- c("ema" = "EPAR", "germany" = "Germany", "gmdp" = "GMDP",
